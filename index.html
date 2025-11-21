@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Books Library</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Books Library</h1>
+            <p>Manage Your Book Collection</p>
+        </header>
+
+        <!-- Setup Notice -->
+        <section id="setupNotice" class="view active">
+            <div class="setup-notice">
+                <h3>Setup Complete!</h3>
+                <p>Your API endpoint is configured at: <code>https://6916dfbea7a34288a27eb8fb.mockapi.io/books</code></p>
+                <p>Click the button below to start using the application. The app will automatically create 10 sample books.</p>
+                <button class="btn" onclick="initializeApp()">Start Application</button>
+            </div>
+        </section>
+
+        <!-- List View -->
+        <section id="listView" class="view">
+            <nav class="nav-buttons">
+                <button class="btn" onclick="showCreateView()">+ Create New Book</button>
+            </nav>
+            <div id="message" class="message"></div>
+            <div id="loadingList" class="loading">Loading books...</div>
+            <div id="booksGrid" class="books-grid"></div>
+        </section>
+
+        <!-- Detail View -->
+        <section id="detailView" class="view">
+            <nav class="nav-buttons">
+                <button class="btn-secondary btn" onclick="showListView()">← Back to List</button>
+            </nav>
+            <div id="bookDetails" class="book-details"></div>
+        </section>
+
+        <!-- Create View -->
+        <section id="createView" class="view">
+            <nav class="nav-buttons">
+                <button class="btn-secondary btn" onclick="showListView()">← Back to List</button>
+            </nav>
+            <h2 style="text-align: center; color: #2d3748; margin-bottom: 20px;">Create New Book</h2>
+            <form id="createBookForm" onsubmit="createBook(event)">
+                <div class="form-group">
+                    <label for="title">Title *</label>
+                    <input type="text" id="title" name="title" required minlength="1" maxlength="200">
+                    <div class="error" id="titleError">Title is required</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="author">Author *</label>
+                    <input type="text" id="author" name="author" required minlength="2" maxlength="100">
+                    <div class="error" id="authorError">Author name must be at least 2 characters</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="publisher">Publisher *</label>
+                    <input type="text" id="publisher" name="publisher" required minlength="2" maxlength="100">
+                    <div class="error" id="publisherError">Publisher is required</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">Publication Year *</label>
+                    <input type="number" id="year" name="year" required min="1000" max="2025">
+                    <div class="error" id="yearError">Please enter a valid year (1000-2025)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="pages">Number of Pages *</label>
+                    <input type="number" id="pages" name="pages" required min="1" max="10000">
+                    <div class="error" id="pagesError">Please enter a valid number of pages (1-10000)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="genre">Genre *</label>
+                    <select id="genre" name="genre" required>
+                        <option value="">Select a genre</option>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Non-Fiction">Non-Fiction</option>
+                        <option value="Science Fiction">Science Fiction</option>
+                        <option value="Fantasy">Fantasy</option>
+                        <option value="Mystery">Mystery</option>
+                        <option value="Thriller">Thriller</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Biography">Biography</option>
+                        <option value="History">History</option>
+                        <option value="Science">Science</option>
+                        <option value="Self-Help">Self-Help</option>
+                        <option value="Poetry">Poetry</option>
+                    </select>
+                    <div class="error" id="genreError">Please select a genre</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="isbn">ISBN *</label>
+                    <input type="text" id="isbn" name="isbn" required pattern="[0-9]{10,13}"
+                           placeholder="10 or 13 digits">
+                    <div class="error" id="isbnError">ISBN must be 10 or 13 digits</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="4" maxlength="500"></textarea>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; padding: 15px;">Create Book</button>
+            </form>
+        </section>
+
+        <!-- Edit View -->
+        <section id="editView" class="view">
+            <nav class="nav-buttons">
+                <button class="btn-secondary btn" onclick="showListView()">← Back to List</button>
+            </nav>
+            <h2 style="text-align: center; color: #2d3748; margin-bottom: 20px;">Edit Book</h2>
+            <form id="editBookForm" onsubmit="updateBook(event)">
+                <input type="hidden" id="editBookId" name="id">
+
+                <div class="form-group">
+                    <label for="editTitle">Title *</label>
+                    <input type="text" id="editTitle" name="title" required minlength="1" maxlength="200">
+                    <div class="error" id="editTitleError">Title is required</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editAuthor">Author *</label>
+                    <input type="text" id="editAuthor" name="author" required minlength="2" maxlength="100">
+                    <div class="error" id="editAuthorError">Author name must be at least 2 characters</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editPublisher">Publisher *</label>
+                    <input type="text" id="editPublisher" name="publisher" required minlength="2" maxlength="100">
+                    <div class="error" id="editPublisherError">Publisher is required</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editYear">Publication Year *</label>
+                    <input type="number" id="editYear" name="year" required min="1000" max="2025">
+                    <div class="error" id="editYearError">Please enter a valid year (1000-2025)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editPages">Number of Pages *</label>
+                    <input type="number" id="editPages" name="pages" required min="1" max="10000">
+                    <div class="error" id="editPagesError">Please enter a valid number of pages (1-10000)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editGenre">Genre *</label>
+                    <select id="editGenre" name="genre" required>
+                        <option value="">Select a genre</option>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Non-Fiction">Non-Fiction</option>
+                        <option value="Science Fiction">Science Fiction</option>
+                        <option value="Fantasy">Fantasy</option>
+                        <option value="Mystery">Mystery</option>
+                        <option value="Thriller">Thriller</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Biography">Biography</option>
+                        <option value="History">History</option>
+                        <option value="Science">Science</option>
+                        <option value="Self-Help">Self-Help</option>
+                        <option value="Poetry">Poetry</option>
+                    </select>
+                    <div class="error" id="editGenreError">Please select a genre</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editIsbn">ISBN *</label>
+                    <input type="text" id="editIsbn" name="isbn" required pattern="[0-9]{10,13}"
+                           placeholder="10 or 13 digits">
+                    <div class="error" id="editIsbnError">ISBN must be 10 or 13 digits</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescription">Description</label>
+                    <textarea id="editDescription" name="description" rows="4" maxlength="500"></textarea>
+                </div>
+
+                <button type="submit" class="btn" style="width: 100%; padding: 15px;">Update Book</button>
+            </form>
+        </section>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <h3>Confirm Delete</h3>
+            <p>Are you sure you want to delete this book?</p>
+            <div class="modal-actions">
+                <button class="btn-secondary btn" onclick="closeDeleteModal()">No</button>
+                <button class="btn-delete btn" onclick="confirmDelete()">Yes</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
